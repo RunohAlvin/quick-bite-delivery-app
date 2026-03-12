@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QuickBite - Food Delivery App</title>
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState } = React;
+
+    const FoodDeliveryApp = () => {
+      const [cart, setCart] = useState([]);
+      const [selectedRestaurant, setSelectedRestaurant] = useState(null);
+      const [showCart, setShowCart] = useState(false);
+      const [searchQuery, setSearchQuery] = useState('');
+      const [isLoggedIn, setIsLoggedIn] = useState(false);
+      const [showLogin, setShowLogin] = useState(false);
+      const [userName, setUserName] = useState('');
+      const [userEmail, setUserEmail] = useState('');
+      const [showReviewModal, setShowReviewModal] = useState(false);
+      const [selectedReviewRestaurant, setSelectedReviewRestaurant] = useState(null);
+      const [reviews, setReviews] = useState({});
+      const [newReview, setNewReview] = useState({ rating: 5, comment: '' });
+
+      const restaurants = [
+        {
+          id: 1,
+          name: "Mama Njeri's Kitchen",
+          cuisine: "Kenyan",
+          rating: 4.8,
+          deliveryTime: "25-35 min",
+          image: "🇰🇪",
+          menu: [
+            { id: 101, name: "Nyama Choma", price: 850, description: "Grilled goat meat with kachumbari", imageUrl: "https://images.unsplash.com/photo-1529692236671-f1f6cf9683ba?w=400&h=300&fit=crop" },
+            { id: 102, name: "Ugali & Sukuma Wiki", price: 300, description: "Maize meal with collard greens", imageUrl: "https://images.unsplash.com/photo-1604329760661-e71dc83f8f26?w=400&h=300&fit=crop" },
+            { id: 103, name: "Pilau", price: 450, description: "Spiced rice with meat", imageUrl: "https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?w=400&h=300&fit=crop" },
+            { id: 104, name: "Githeri", price: 250, description: "Maize and beans mix", imageUrl: "https://images.unsplash.com/photo-1596797038530-2c107229654b?w=400&h=300&fit=crop" },
+            { id: 105, name: "Chapati (4 pcs)", price: 200, description: "Soft flatbread", imageUrl: "https://images.unsplash.com/photo-1628294895516-d3485f6e3579?w=400&h=300&fit=crop" },
+            { id: 106, name: "Beef Stew", price: 550, description: "Tender beef in rich gravy", imageUrl: "https://images.unsplash.com/photo-1587248720327-3ac4f4e02340?w=400&h=300&fit=crop" },
+            { id: 107, name: "Matoke", price: 350, description: "Cooked plantain bananas", imageUrl: "https://images.unsplash.com/photo-1571771894821-ce9b6c11b08e?w=400&h=300&fit=crop" }
+          ]
+        },
+        {
+          id: 2,
+          name: "Swahili Bites",
+          cuisine: "Coastal",
+          rating: 4.7,
+          deliveryTime: "30-40 min",
+          image: "🥥",
+          menu: [
+            { id: 201, name: "Biryani", price: 550, description: "Fragrant spiced rice with chicken", imageUrl: "https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?w=400&h=300&fit=crop" },
+            { id: 202, name: "Coconut Fish", price: 700, description: "Fish in coconut curry sauce", imageUrl: "https://images.unsplash.com/photo-1615141982883-c7ad0e69fd62?w=400&h=300&fit=crop" },
+            { id: 203, name: "Mahamri (6 pcs)", price: 150, description: "Sweet fried bread", imageUrl: "https://images.unsplash.com/photo-1612182062633-6c7b9c3e7af6?w=400&h=300&fit=crop" },
+            { id: 204, name: "Viazi Karai", price: 200, description: "Spiced potato fritters", imageUrl: "https://images.unsplash.com/photo-1601050690597-df0568f70950?w=400&h=300&fit=crop" },
+            { id: 205, name: "Ukwaju Juice", price: 120, description: "Refreshing tamarind drink", imageUrl: "https://images.unsplash.com/photo-1546173159-315724a31696?w=400&h=300&fit=crop" },
+            { id: 206, name: "Pweza (Octopus)", price: 800, description: "Grilled octopus in coconut sauce", imageUrl: "https://images.unsplash.com/photo-1559253664-ca249d4608c6?w=400&h=300&fit=crop" },
+            { id: 207, name: "Wali wa Nazi", price: 400, description: "Coconut rice with fish", imageUrl: "https://images.unsplash.com/photo-1516684732162-798a0062be99?w=400&h=300&fit=crop" }
+          ]
+        },
+        {
+          id: 3,
+          name: "Nairobi Grill House",
+          cuisine: "Grill & BBQ",
+          rating: 4.5,
+          deliveryTime: "20-30 min",
+          image: "🔥",
+          menu: [
+            { id: 301, name: "Mbuzi Choma (Half Kilo)", price: 900, description: "Grilled goat ribs", imageUrl: "https://images.unsplash.com/photo-1544025162-d76694265947?w=400&h=300&fit=crop" },
+            { id: 302, name: "Chicken Choma (Quarter)", price: 400, description: "Grilled chicken with chips", imageUrl: "https://images.unsplash.com/photo-1598103442097-8b74394b95c6?w=400&h=300&fit=crop" },
+            { id: 303, name: "Kachumbari", price: 150, description: "Fresh tomato & onion salad", imageUrl: "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=400&h=300&fit=crop" },
+            { id: 304, name: "Chips Masala", price: 250, description: "Spiced French fries", imageUrl: "https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=400&h=300&fit=crop" },
+            { id: 305, name: "Mukimo", price: 200, description: "Mashed potatoes with greens", imageUrl: "https://images.unsplash.com/photo-1585032226651-759b368d7246?w=400&h=300&fit=crop" },
+            { id: 306, name: "Pork Ribs (Half Rack)", price: 750, description: "BBQ glazed pork ribs", imageUrl: "https://images.unsplash.com/photo-1544025162-d76694265947?w=400&h=300&fit=crop" },
+            { id: 307, name: "Beef Boil (Quarter Kilo)", price: 650, description: "Boiled beef with soup", imageUrl: "https://images.unsplash.com/photo-1588168333986-5078d3ae3976?w=400&h=300&fit=crop" }
+          ]
+        },
+        {
+          id: 4,
+          name: "Breakfast Corner",
+          cuisine: "Kenyan Breakfast",
+          rating: 4.6,
+          deliveryTime: "15-25 min",
+          image: "☕",
+          menu: [
+            { id: 401, name: "Mandazi & Tea", price: 180, description: "Fried dough with masala tea", imageUrl: "https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=400&h=300&fit=crop" },
+            { id: 402, name: "Chai & Smokies", price: 200, description: "Tea with sausages", imageUrl: "https://images.unsplash.com/photo-1544787219-7f47ccb76574?w=400&h=300&fit=crop" },
+            { id: 403, name: "Mkate Mayai", price: 250, description: "Bread omelette sandwich", imageUrl: "https://images.unsplash.com/photo-1525351484163-7529414344d8?w=400&h=300&fit=crop" },
+            { id: 404, name: "Uji (Porridge)", price: 100, description: "Traditional millet porridge", imageUrl: "https://images.unsplash.com/photo-1526318896980-cf78c088247c?w=400&h=300&fit=crop" },
+            { id: 405, name: "Samosa (4 pcs)", price: 160, description: "Crispy beef samosas", imageUrl: "https://images.unsplash.com/photo-1601050690597-df0568f70950?w=400&h=300&fit=crop" },
+            { id: 406, name: "Bhajia", price: 150, description: "Spiced potato fritters", imageUrl: "https://images.unsplash.com/photo-1601050690597-df0568f70950?w=400&h=300&fit=crop" }
+          ]
+        },
+        {
+          id: 5,
+          name: "The Nairobi Deli",
+          cuisine: "International",
+          rating: 4.4,
+          deliveryTime: "25-35 min",
+          image: "🍔",
+          menu: [
+            { id: 501, name: "Beef Burger & Chips", price: 650, description: "Juicy burger with fries", imageUrl: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=400&h=300&fit=crop" },
+            { id: 502, name: "Club Sandwich", price: 550, description: "Triple-decker with chips", imageUrl: "https://images.unsplash.com/photo-1528735602780-2552fd46c7af?w=400&h=300&fit=crop" },
+            { id: 503, name: "Pizza Margherita", price: 800, description: "Classic cheese pizza", imageUrl: "https://images.unsplash.com/photo-1574071318508-1cdbab80d002?w=400&h=300&fit=crop" },
+            { id: 504, name: "Chicken Wings (8 pcs)", price: 600, description: "Spicy glazed wings", imageUrl: "https://images.unsplash.com/photo-1608039829572-78524f79c4c7?w=400&h=300&fit=crop" },
+            { id: 505, name: "Pasta Carbonara", price: 700, description: "Creamy pasta with bacon", imageUrl: "https://images.unsplash.com/photo-1612874742237-6526221588e3?w=400&h=300&fit=crop" },
+            { id: 506, name: "Fish & Chips", price: 750, description: "Battered fish with fries", imageUrl: "https://images.unsplash.com/photo-1579208575657-c595a05383b7?w=400&h=300&fit=crop" }
+          ]
+        },
+        {
+          id: 6,
+          name: "Nyama Stop",
+          cuisine: "Meat Specialist",
+          rating: 4.9,
+          deliveryTime: "30-40 min",
+          image: "🥩",
+          menu: [
+            { id: 601, name: "Wet Fry Beef", price: 600, description: "Juicy beef in onion sauce", imageUrl: "https://images.unsplash.com/photo-1588168333986-5078d3ae3976?w=400&h=300&fit=crop" },
+            { id: 602, name: "Dry Fry Goat", price: 700, description: "Crispy fried goat meat", imageUrl: "https://images.unsplash.com/photo-1529692236671-f1f6cf9683ba?w=400&h=300&fit=crop" },
+            { id: 603, name: "Liver & Onions", price: 500, description: "Pan-fried liver with onions", imageUrl: "https://images.unsplash.com/photo-1544025162-d76694265947?w=400&h=300&fit=crop" },
+            { id: 604, name: "Matumbo (Tripe)", price: 450, description: "Slow-cooked tripe", imageUrl: "https://images.unsplash.com/photo-1587248720327-3ac4f4e02340?w=400&h=300&fit=crop" },
+            { id: 605, name: "Mutura (Sausage)", price: 350, description: "Kenyan blood sausage", imageUrl: "https://images.unsplash.com/photo-1529692236671-f1f6cf9683ba?w=400&h=300&fit=crop" }
+          ]
+        },
+        {
+          id: 7,
+          name: "Vegetarian Haven",
+          cuisine: "Vegetarian",
+          rating: 4.5,
+          deliveryTime: "20-30 min",
+          image: "🥗",
+          menu: [
+            { id: 701, name: "Veggie Burger", price: 500, description: "Plant-based burger", imageUrl: "https://images.unsplash.com/photo-1520072959219-c595dc870360?w=400&h=300&fit=crop" },
+            { id: 702, name: "Greek Salad", price: 450, description: "Fresh salad with feta", imageUrl: "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=400&h=300&fit=crop" },
+            { id: 703, name: "Veggie Wrap", price: 400, description: "Grilled vegetables in wrap", imageUrl: "https://images.unsplash.com/photo-1626700051175-6818013e1d4f?w=400&h=300&fit=crop" },
+            { id: 704, name: "Lentil Soup", price: 350, description: "Hearty lentil soup", imageUrl: "https://images.unsplash.com/photo-1547592166-23ac45744acd?w=400&h=300&fit=crop" },
+            { id: 705, name: "Falafel Plate", price: 550, description: "Chickpea fritters with hummus", imageUrl: "https://images.unsplash.com/photo-1601050690597-df0568f70950?w=400&h=300&fit=crop" }
+          ]
+        },
+        {
+          id: 8,
+          name: "Spice Route",
+          cuisine: "Indian",
+          rating: 4.7,
+          deliveryTime: "35-45 min",
+          image: "🍛",
+          menu: [
+            { id: 801, name: "Butter Chicken", price: 750, description: "Creamy tomato curry", imageUrl: "https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?w=400&h=300&fit=crop" },
+            { id: 802, name: "Chicken Tikka Masala", price: 800, description: "Grilled chicken in spiced sauce", imageUrl: "https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=400&h=300&fit=crop" },
+            { id: 803, name: "Naan Bread (2 pcs)", price: 200, description: "Soft flatbread", imageUrl: "https://images.unsplash.com/photo-1601050690597-df0568f70950?w=400&h=300&fit=crop" },
+            { id: 804, name: "Samosa Chaat", price: 350, description: "Samosas with chickpeas", imageUrl: "https://images.unsplash.com/photo-1601050690597-df0568f70950?w=400&h=300&fit=crop" },
+            { id: 805, name: "Paneer Tikka", price: 650, description: "Grilled cottage cheese", imageUrl: "https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?w=400&h=300&fit=crop" }
+          ]
+        }
+      ];
+
+      const addToCart = (item, restaurant) => {
+        const existingItem = cart.find(cartItem => cartItem.id === item.id);
+        if (existingItem) {
+          setCart(cart.map(cartItem =>
+            cartItem.id === item.id ? { ...cartItem, quantity: cartItem.quantity + 1 } : cartItem
+          ));
+        } else {
+          setCart([...cart, { ...item, quantity: 1, restaurantName: restaurant.name }]);
+        }
+      };
+
+      const removeFromCart = (itemId) => {
+        setCart(cart.filter(item => item.id !== itemId));
+      };
+
+      const updateQuantity = (itemId, change) => {
+        setCart(cart.map(item =>
+          item.id === itemId ? { ...item, quantity: Math.max(0, item.quantity + change) } : item
+        ).filter(item => item.quantity > 0));
+      };
+
+      const getCartTotal = () => {
+        return cart.reduce((total, item) => total + (item.price * item.quantity), 0).toFixed(0);
+      };
+
+      const handleLogin = (e) => {
+        e.preventDefault();
+        if (userName.trim() && userEmail.trim()) {
+          setIsLoggedIn(true);
+          setShowLogin(false);
+        }
+      };
+
+      const handleSubmitReview = (e) => {
+        e.preventDefault();
+        if (selectedReviewRestaurant && newReview.comment.trim()) {
+          const restaurantReviews = reviews[selectedReviewRestaurant.id] || [];
+          setReviews({
+            ...reviews,
+            [selectedReviewRestaurant.id]: [
+              ...restaurantReviews,
+              {
+                id: Date.now(),
+                userName: userName || 'Guest',
+                rating: newReview.rating,
+                comment: newReview.comment,
+                date: new Date().toLocaleDateString()
+              }
+            ]
+          });
+          setNewReview({ rating: 5, comment: '' });
+          setShowReviewModal(false);
+        }
+      };
+
+      const filteredRestaurants = restaurants.filter(restaurant =>
+        restaurant.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        restaurant.cuisine.toLowerCase().includes(searchQuery.toLowerCase())
+      );
+
+      return (
+        <div className="min-h-screen bg-gradient-to-br from-orange-50 via-red-50 to-yellow-50">
+          {/* Header */}
+          <header className="bg-gradient-to-r from-orange-500 via-orange-600 to-red-500 shadow-lg sticky top-0 z-50">
+            <div className="max-w-7xl mx-auto px-4 py-4">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <div className="text-3xl">🍽️</div>
+                  <h1 className="text-2xl font-bold text-white">QuickBite</h1>
+                </div>
+                <div className="flex items-center gap-3">
+                  {isLoggedIn && <span className="text-white font-medium">Hi, {userName}!</span>}
+                  {!isLoggedIn && (
+                    <button
+                      onClick={() => setShowLogin(true)}
+                      className="bg-white text-orange-600 px-4 py-2 rounded-lg font-semibold hover:bg-orange-50 transition shadow-md"
+                    >
+                      Login
+                    </button>
+                  )}
+                  <button
+                    onClick={() => setShowCart(!showCart)}
+                    className="relative bg-white text-orange-600 px-4 py-2 rounded-lg flex items-center gap-2 hover:bg-orange-50 transition font-semibold shadow-md"
+                  >
+                    🛒 Cart
+                    {cart.length > 0 && (
+                      <span className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-6 h-6 flex items-center justify-center text-sm font-bold">
+                        {cart.reduce((sum, item) => sum + item.quantity, 0)}
+                      </span>
+                    )}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </header>
+
+          {/* Main Content */}
+          <div className="max-w-7xl mx-auto px-4 py-6">
+            {!selectedRestaurant ? (
+              <>
+                {/* Search Bar */}
+                <div className="mb-6">
+                  <input
+                    type="text"
+                    placeholder="Search for restaurants or cuisines..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    className="w-full px-4 py-3 border-2 border-orange-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500"
+                  />
+                </div>
+
+                {/* Location */}
+                <div className="mb-6 bg-gradient-to-r from-green-400 to-emerald-500 p-4 rounded-lg shadow-lg flex items-center gap-2 text-white">
+                  📍 <span className="font-medium">Deliver to: <strong>Kilimani, Nairobi</strong></span>
+                </div>
+
+                {/* Restaurant Grid */}
+                <h2 className="text-3xl font-bold text-gray-900 mb-6">Available Restaurants</h2>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {filteredRestaurants.map(restaurant => (
+                    <div
+                      key={restaurant.id}
+                      className="bg-white rounded-2xl shadow-lg overflow-hidden cursor-pointer hover:shadow-2xl transition transform hover:-translate-y-2"
+                    >
+                      <div
+                        onClick={() => setSelectedRestaurant(restaurant)}
+                        className="h-40 bg-gradient-to-br from-orange-400 via-red-500 to-pink-500 flex items-center justify-center text-8xl"
+                      >
+                        {restaurant.image}
+                      </div>
+                      <div className="p-5">
+                        <h3 className="text-2xl font-bold text-gray-900 mb-1">{restaurant.name}</h3>
+                        <p className="text-orange-600 font-medium mb-4">{restaurant.cuisine} Cuisine</p>
+                        <div className="flex items-center justify-between mb-3">
+                          <div className="text-yellow-500">
+                            ⭐ <span className="font-bold">{restaurant.rating}</span>
+                          </div>
+                          <div className="text-gray-600">
+                            ⏰ <span className="font-medium">{restaurant.deliveryTime}</span>
+                          </div>
+                        </div>
+                        <button
+                          onClick={() => {
+                            setSelectedReviewRestaurant(restaurant);
+                            setShowReviewModal(true);
+                          }}
+                          className="w-full bg-gradient-to-r from-blue-500 to-blue-600 text-white py-2 rounded-lg font-semibold hover:shadow-lg transition text-sm"
+                        >
+                          View Reviews ({(reviews[restaurant.id] || []).length})
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </>
+            ) : (
+              <>
+                {/* Restaurant Menu */}
+                <button
+                  onClick={() => setSelectedRestaurant(null)}
+                  className="mb-6 text-orange-600 font-bold hover:text-orange-700 text-lg"
+                >
+                  ← Back to restaurants
+                </button>
+                
+                <div className="bg-gradient-to-r from-orange-500 to-red-500 rounded-3xl shadow-2xl p-8 mb-8 text-white">
+                  <div className="flex items-start gap-6">
+                    <div className="text-8xl">{selectedRestaurant.image}</div>
+                    <div>
+                      <h2 className="text-4xl font-bold mb-2">{selectedRestaurant.name}</h2>
+                      <p className="text-lg mb-4">{selectedRestaurant.cuisine} Cuisine</p>
+                      <div className="flex gap-4">
+                        <span>⭐ {selectedRestaurant.rating}</span>
+                        <span>⏰ {selectedRestaurant.deliveryTime}</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <h3 className="text-3xl font-bold text-gray-900 mb-6">Menu</h3>
+                <div className="grid gap-5">
+                  {selectedRestaurant.menu.map(item => (
+                    <div key={item.id} className="bg-white rounded-2xl shadow-md p-5 flex items-center gap-5">
+                      <img 
+                        src={item.imageUrl} 
+                        alt={item.name}
+                        className="w-28 h-28 object-cover rounded-xl"
+                      />
+                      <div className="flex-1">
+                        <h4 className="text-xl font-bold text-gray-900 mb-1">{item.name}</h4>
+                        <p className="text-gray-600 mb-3">{item.description}</p>
+                        <p className="text-orange-600 font-bold text-xl">KSh {item.price}</p>
+                      </div>
+                      <button
+                        onClick={() => addToCart(item, selectedRestaurant)}
+                        className="bg-gradient-to-r from-orange-500 to-red-500 text-white px-6 py-3 rounded-xl font-semibold hover:shadow-lg transition"
+                      >
+                        ➕ Add
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </>
+            )}
+          </div>
+
+          {/* Cart Sidebar */}
+          {showCart && (
+            <div className="fixed inset-0 bg-black/60 z-50" onClick={() => setShowCart(false)}>
+              <div
+                className="absolute right-0 top-0 h-full w-full max-w-md bg-white shadow-2xl overflow-y-auto"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <div className="p-6">
+                  <div className="flex items-center justify-between mb-6 pb-4 border-b-2">
+                    <h2 className="text-2xl font-bold text-gray-900">Your Cart</h2>
+                    <button onClick={() => setShowCart(false)} className="text-2xl">✕</button>
+                  </div>
+
+                  {cart.length === 0 ? (
+                    <div className="text-center py-20">
+                      <div className="text-6xl mb-4">🛒</div>
+                      <p className="text-gray-500">Your cart is empty</p>
+                    </div>
+                  ) : (
+                    <>
+                      <div className="space-y-4 mb-6">
+                        {cart.map(item => (
+                          <div key={item.id} className="bg-orange-50 rounded-2xl p-4">
+                            <div className="flex justify-between mb-3">
+                              <div>
+                                <h4 className="font-bold">{item.name}</h4>
+                                <p className="text-sm text-orange-600">{item.restaurantName}</p>
+                              </div>
+                              <button onClick={() => removeFromCart(item.id)} className="text-red-500">🗑️</button>
+                            </div>
+                            <div className="flex justify-between items-center">
+                              <div className="flex gap-3 items-center">
+                                <button onClick={() => updateQuantity(item.id, -1)} className="bg-white border-2 rounded-full w-8 h-8">−</button>
+                                <span className="font-bold">{item.quantity}</span>
+                                <button onClick={() => updateQuantity(item.id, 1)} className="bg-orange-500 text-white rounded-full w-8 h-8">+</button>
+                              </div>
+                              <p className="font-bold text-orange-600">KSh {item.price * item.quantity}</p>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+
+                      <div className="border-t-2 pt-4 mb-6">
+                        <div className="flex justify-between mb-2">
+                          <span>Subtotal</span>
+                          <span className="font-bold">KSh {getCartTotal()}</span>
+                        </div>
+                        <div className="flex justify-between mb-2">
+                          <span>Delivery Fee</span>
+                          <span className="font-bold">KSh 100</span>
+                        </div>
+                        <div className="flex justify-between text-xl font-bold mt-4 pt-4 border-t-2">
+                          <span>Total</span>
+                          <span className="text-orange-600">KSh {parseInt(getCartTotal()) + 100}</span>
+                        </div>
+                      </div>
+
+                      <button className="w-full bg-gradient-to-r from-orange-500 to-red-500 text-white py-4 rounded-2xl font-bold">
+                        💳 Proceed to Checkout
+                      </button>
+                    </>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Login Modal */}
+          {showLogin && (
+            <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4" onClick={() => setShowLogin(false)}>
+              <div className="bg-white rounded-3xl p-8 max-w-md w-full" onClick={(e) => e.stopPropagation()}>
+                <h2 className="text-3xl font-bold text-gray-900 mb-6 text-center">Welcome Back!</h2>
+                <form onSubmit={handleLogin} className="space-y-5">
+                  <div>
+                    <label className="block text-gray-700 font-semibold mb-2">Your Name</label>
+                    <input
+                      type="text"
+                      value={userName}
+                      onChange={(e) => setUserName(e.target.value)}
+                      className="w-full px-4 py-3 border-2 rounded-lg focus:outline-none focus:border-orange-500"
+                      placeholder="Enter your name"
+                      required
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-gray-700 font-semibold mb-2">Email Address</label>
+                    <input
+                      type="email"
+                      value={userEmail}
+                      onChange={(e) => setUserEmail(e.target.value)}
+                      className="w-full px-4 py-3 border-2 rounded-lg focus:outline-none focus:border-orange-500"
+                      placeholder="Enter your email"
+                      required
+                    />
+                  </div>
+                  <button type="submit" className="w-full bg-gradient-to-r from-orange-500 to-red-500 text-white py-3 rounded-lg font-bold">
+                    Login
+                  </button>
+                  <button type="button" onClick={() => setShowLogin(false)} className="w-full bg-gray-200 py-3 rounded-lg font-semibold">
+                    Cancel
+                  </button>
+                </form>
+              </div>
+            </div>
+          )}
+
+          {/* Review Modal */}
+          {showReviewModal && selectedReviewRestaurant && (
+            <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4" onClick={() => setShowReviewModal(false)}>
+              <div className="bg-white rounded-3xl p-8 max-w-2xl w-full max-h-[80vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+                <div className="flex justify-between mb-6">
+                  <h2 className="text-3xl font-bold">Reviews - {selectedReviewRestaurant.name}</h2>
+                  <button onClick={() => setShowReviewModal(false)} className="text-2xl">✕</button>
+                </div>
+
+                {/* Write Review */}
+                {isLoggedIn ? (
+                  <div className="bg-orange-50 p-6 rounded-2xl mb-6">
+                    <h3 className="text-xl font-bold mb-4">Write a Review</h3>
+                    <form onSubmit={handleSubmitReview} className="space-y-4">
+                      <div>
+                        <label className="block font-semibold mb-2">Rating</label>
+                        <div className="flex gap-2">
+                          {[1, 2, 3, 4, 5].map((star) => (
+                            <button
+                              key={star}
+                              type="button"
+                              onClick={() => setNewReview({ ...newReview, rating: star })}
+                              className="text-3xl"
+                            >
+                              {star <= newReview.rating ? '⭐' : '☆'}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                      <div>
+                        <label className="block font-semibold mb-2">Your Review</label>
+                        <textarea
+                          value={newReview.comment}
+                          onChange={(e) => setNewReview({ ...newReview, comment: e.target.value })}
+                          className="w-full px-4 py-3 border-2 rounded-lg focus:outline-none focus:border-orange-500"
+                          rows="4"
+                          placeholder="Share your experience..."
+                          required
+                        />
+                      </div>
+                      <button type="submit" className="w-full bg-gradient-to-r from-orange-500 to-red-500 text-white py-3 rounded-lg font-bold">
+                        Submit Review
+                      </button>
+                    </form>
+                  </div>
+                ) : (
+                  <div className="bg-blue-50 p-4 rounded-lg mb-6 text-center">
+                    <p className="mb-2">Please login to write a review</p>
+                    <button
+                      onClick={() => {
+                        setShowReviewModal(false);
+                        setShowLogin(true);
+                      }}
+                      className="bg-orange-500 text-white px-6 py-2 rounded-lg font-semibold"
+                    >
+                      Login
+                    </button>
+                  </div>
+                )}
+
+                {/* Display Reviews */}
+                <div>
+                  <h3 className="text-xl font-bold mb-4">Customer Reviews ({(reviews[selectedReviewRestaurant.id] || []).length})</h3>
+                  {(reviews[selectedReviewRestaurant.id] || []).length === 0 ? (
+                    <p className="text-gray-500 text-center py-8">No reviews yet. Be the first!</p>
+                  ) : (
+                    <div className="space-y-4">
+                      {(reviews[selectedReviewRestaurant.id] || []).map((review) => (
+                        <div key={review.id} className="border-2 rounded-xl p-5">
+                          <div className="flex justify-between mb-2">
+                            <div>
+                              <p className="font-bold">{review.userName}</p>
+                              <p className="text-sm text-gray-500">{review.date}</p>
+                            </div>
+                            <div>
+                              {[1, 2, 3, 4, 5].map((star) => (
+                                <span key={star}>{star <= review.rating ? '⭐' : '☆'}</span>
+                              ))}
+                            </div>
+                          </div>
+                          <p className="text-gray-700">{review.comment}</p>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    };
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<FoodDeliveryApp />);
+  </script>
+</body>
+</html>
